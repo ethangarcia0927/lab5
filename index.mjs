@@ -20,12 +20,25 @@ const pool = mysql.createPool({
 })
 
 //routes
+// app.get('/', async (req, res) => {
+//     let sql = `SELECT authorId, firstName, lastName
+//                 FROM q_authors
+//                 ORDER BY lastName`;
+//     const [rows] = await pool.query(sql);
+//     res.render("index",{"authors":rows});
+// });
+
 app.get('/', async (req, res) => {
-    let sql = `SELECT authorId, firstName, lastName
+    let sqlAuthors = `SELECT authorId, firstName, lastName
                 FROM q_authors
                 ORDER BY lastName`;
-    const [rows] = await pool.query(sql);
-    res.render("index",{"authors":rows});
+
+    let sqlCategories = `SELECT DISTINCT category
+                FROM q_quotes
+                ORDER BY category`;            
+    const [authorRows] = await pool.query(sqlAuthors);
+    const [categoryRows] = await pool.query(sqlCategories);
+    res.render("index", {authors: authorRows, categories: categoryRows});
 });
 
 app.get('/searchByKeyword', async (req, res) => {
@@ -57,6 +70,27 @@ app.get('/api/author/:id', async (req, res) => {
                 WHERE authorId = ?`;
     const [rows] = await pool.query(sql, [authorId]);
     res.send(rows);
+});
+
+app.get('/searchByCategory', async (req, res) => {
+    let category = req.query.category;
+    let sql = `SELECT authorId, firstName, lastName, quote, category
+                FROM q_quotes
+                NATURAL JOIN q_authors
+                WHERE category = ?`;
+    const [rows] = await pool.query(sql, [category]);
+    res.render("results", { quotes: rows });
+});
+
+app.get('/searchByLikes', async (req, res) => {
+    let min = req.query.minLikes;
+    let max = req.query.maxLikes;
+    let sql = `SELECT authorId, firstName, lastName, quote, likes
+                FROM q_quotes
+                NATURAL JOIN q_authors
+                WHERE likes BETWEEN ? AND ?`;
+    const [rows] = await pool.query(sql, [min, max]);
+    res.render("results", { quotes: rows });
 });
 
 app.get("/dbTest", async(req, res) => {

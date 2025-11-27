@@ -8,7 +8,9 @@
         <input type="text" name="keyword">
         <button>Search by Keyword</button>
     </form>
+
     <br>
+
     <form action="/searchByAuthor">
         <select name="authorId">
             <% for (author of authors) { %>
@@ -18,6 +20,31 @@
         <% } %>
         </select>
         <button>Search by Author</button>
+    </form>
+
+    <br>
+
+    <form action="/searchByCategory">
+        <select name="category">
+            <% for (cat of categories) { %>
+                <option value="<%= cat.category %>">
+                    <%= cat.category %>
+                </option>
+        <% } %>
+        </select>
+        <button> Search by Category </button>
+    </form>
+
+    <br>
+
+    <form action="/searchByLikes">
+        Min Likes:
+        <input type="number" name="minLikes" required> <br>
+
+        Max Likes:
+        <input type="number" name="maxLikes" required> <br>
+
+        <button> Search by Likes </button>
     </form>
 
     <%- include("partials/footer.ejs") %>
